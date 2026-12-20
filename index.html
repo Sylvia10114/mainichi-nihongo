@@ -1,0 +1,24 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>每天一点日语</title>
+<style>body{background:#f5f8ff;color:#15223c;font:16px/1.7 system-ui;margin:0}main{max-width:480px;margin:18vh auto;padding:32px}b{color:#234bd7}h1{font:600 32px serif}button{background:#234bd7;border:0;padding:10px 20px;color:white;font:inherit;border-radius:22px;cursor:pointer}</style>
+<main><b>Nihongo · 日语研习</b><h1>每天一点日语</h1><p role="status">正在加载课程…</p><button hidden onclick="location.reload()">重新加载</button></main>
+<script>
+(async()=>{
+const tell=t=>document.querySelector('p').textContent=t
+const fragment=location.hash.slice(1)
+if(!/^[A-Za-z0-9_-]{43}$/.test(fragment)){tell('请使用完整的课程链接打开本页，链接应包括 # 后面的字符。');window.addEventListener('hashchange',()=>location.reload());return}
+if(!window.crypto?.subtle)return tell('请使用浏览器打开完整的 HTTPS 链接。')
+let bytes
+try{
+const res=await fetch('lesson.bin')
+if(!res.ok)throw new Error()
+bytes=new Uint8Array(await res.arrayBuffer())
+}catch{tell('课程未能加载，请检查网络后重试。');document.querySelector('button').hidden=false;return}
+let html
+try{
+const raw=Uint8Array.from(atob(fragment.replaceAll('-','+').replaceAll('_','/')+'='),c=>c.charCodeAt(0))
+const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt'])
+html=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.subarray(0,12)},key,bytes.subarray(12)))
+}catch{return tell('无法打开课程，请核对完整链接后重试。')}
+document.open();document.write(html);document.close()
+})()
+</script></html>
